@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mint: #66CD83;
+  --mint-glow: #9CE0AE;
+  --mint-ink: #0F2E1A;
+  --solana-purple: #9945FF;
+  --solana-glow: #9C70FF;
+}
+
+html, body {
+  background: #000;
+  color: #fff;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+/* Orphan/widow prevention site-wide — matches landing */
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Hide scrollbars on the phone container, allow scroll */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Tabular nums for counters */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Hero counter glow — for marketing/celebration moments only */
+.glow-counter {
+  text-shadow:
+    0 0 40px rgba(102, 205, 131, 0.32),
+    0 0 100px rgba(153, 69, 255, 0.18);
+}
+
+/* Mint affordance bg — action button icon containers */
+.affordance-mint {
+  background: rgba(102, 205, 131, 0.08);
+  border: 1px solid rgba(102, 205, 131, 0.16);
+}
+
+/* Glass card — subtle surface for elevated rows on dark */
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(20px);
+}
+
+/* Tap target for mobile */
+button, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Phone container desktop framing — matches Figma 393×852 */
+.phone-frame {
+  width: 100%;
+  max-width: 393px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .phone-frame {
+    max-width: 393px;
+    min-height: 852px;
+    height: 100dvh;
+    border-radius: 54px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.06),
+      0 80px 200px -40px rgba(102,205,131,0.18),
+      0 0 120px -20px rgba(153,69,255,0.12);
+  }
+}
