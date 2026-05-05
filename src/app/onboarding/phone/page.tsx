@@ -2,49 +2,49 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ScreenHeader, Eyebrow, PrimaryCTA } from "@/components/ui/atoms";
+import { Screen, Header } from "@/components/layout/Screen";
+import { Eyebrow } from "@/components/display";
+import { Button } from "@/components/actions";
 
-export default function PhonePage() {
+export default function OnboardingPhonePage() {
   const router = useRouter();
   const [phone, setPhone] = useState("");
-  const valid = phone.replace(/\D/g, "").length >= 9;
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      <div className="h-[54px]" />
-      <ScreenHeader title="Sign up" onBack={() => router.push("/welcome")} />
+    <Screen>
+      <Header title="" />
 
-      <div className="flex-1 px-6 pt-4">
-        <Eyebrow>YOUR MOBILE</Eyebrow>
-        <h1 className="mt-2 text-[28px] font-bold tracking-hero text-white">
-          What&apos;s your number?
-        </h1>
-        <p className="mt-2 text-sm text-white/55">
-          We&apos;ll send a code to confirm it&apos;s you.
+      <div className="px-5 mt-1">
+        <Eyebrow>STEP 1 OF 4</Eyebrow>
+        <h1 className="t-h1 text-white mt-2">What&apos;s your number?</h1>
+        <p className="t-base text-white/65 mt-3">
+          We&apos;ll send a code to verify it&apos;s really you.
         </p>
+      </div>
 
-        <div className="mt-8 flex items-center gap-3 rounded-xl bg-white/[0.05] px-4 py-4">
-          <span className="text-base font-semibold text-white/55">+61</span>
+      <div className="px-5 mt-9">
+        <div className="flex items-center gap-2.5 rounded-md surface-1 px-4 py-3.5">
+          <span className="t-base text-white/65">🇦🇺 +61</span>
           <input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
             type="tel"
-            inputMode="tel"
-            placeholder="412 345 678"
-            className="flex-1 bg-transparent text-base font-semibold tabular text-white placeholder:text-white/40 focus:outline-none"
+            inputMode="numeric"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 9))}
+            placeholder="4·· ··· ···"
+            className="flex-1 bg-transparent t-base text-white placeholder:text-white/35 focus:outline-none tabular"
             autoFocus
           />
         </div>
       </div>
 
-      <div className="px-6 pb-8">
-        <PrimaryCTA
-          disabled={!valid}
+      <div className="mt-auto px-5 pb-7">
+        <Button
+          disabled={phone.length < 9}
           onClick={() => router.push("/onboarding/verify")}
         >
-          Continue
-        </PrimaryCTA>
+          Send code
+        </Button>
       </div>
-    </main>
+    </Screen>
   );
 }

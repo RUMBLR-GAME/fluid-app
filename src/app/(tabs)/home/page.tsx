@@ -3,144 +3,151 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Send, ArrowDownLeft, QrCode, Plus, Bell } from "lucide-react";
+import { Screen } from "@/components/layout/Screen";
+import { DemoBanner } from "@/components/layout/DemoBanner";
 import { useApp } from "@/lib/store";
-import { AUDDCard } from "@/components/ui/AUDDCard";
-import { Eyebrow, Counter, ActionButton } from "@/components/ui/atoms";
+import { Eyebrow, Avatar, AmountDisplay } from "@/components/display";
+import { ActionTile, IconButton } from "@/components/actions";
+import {
+  Send,
+  ArrowDownLeft,
+  Plus,
+  Bell,
+} from "@/components/icons";
 import { formatAUD, formatRelativeTime } from "@/lib/utils";
-import { getInitials } from "@/lib/mock/data";
 
 export default function HomePage() {
   const router = useRouter();
-  const { user, balance, transactions, cardFrozen } = useApp();
-  const recentTxs = transactions.slice(0, 4);
+  const { user, balance, transactions } = useApp();
+  const recent = transactions.slice(0, 5);
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      {/* Status bar spacer */}
-      <div className="h-[54px]" />
-
-      {/* Top bar — avatar + greeting + bell */}
-      <div className="flex items-center justify-between px-6">
-        <Link href="/profile" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-mint/10 text-mint-glow">
-            <span className="text-sm font-bold">{user.initials}</span>
-          </div>
+    <Screen withTabBar>
+      {/* Top bar */}
+      <header className="flex h-12 shrink-0 items-center justify-between px-5 mt-1">
+        <Link href="/profile" aria-label="Profile">
+          <Avatar name={user.name} size="sm" tone="mint" />
         </Link>
-        <button
-          aria-label="Notifications"
-          className="flex h-10 w-10 items-center justify-center rounded-full text-white/70 hover:text-white"
+        <IconButton aria-label="Notifications">
+          <Bell size="md" className="text-white/80" />
+        </IconButton>
+      </header>
+
+      <DemoBanner />
+
+      {/* Balance hero — the only thing that matters above the fold */}
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="px-5 mt-9 flex flex-col items-center text-center"
+      >
+        <Eyebrow>AVAILABLE</Eyebrow>
+        <div className="mt-3">
+          <AmountDisplay amount={balance} size="xl" />
+        </div>
+        <Link
+          href="/earn"
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-mint/[0.08] border border-mint/15 px-3.5 py-2 active:bg-mint/15 transition-colors"
         >
-          <Bell size={20} />
-        </button>
-      </div>
-
-      {/* Balance section */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-8 px-6"
-      >
-        <Eyebrow>AVAILABLE BALANCE</Eyebrow>
-        <div className="mt-2 flex items-baseline gap-1">
-          <Counter className="text-[32px]">$</Counter>
-          <Counter className="text-[64px] leading-none">
-            {Math.floor(balance).toLocaleString("en-AU")}
-          </Counter>
-          <Counter className="text-[32px] text-white/55">
-            .{(balance % 1).toFixed(2).slice(2)}
-          </Counter>
-        </div>
-        {/* Yield pill */}
-        <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-mint/8 px-3 py-1.5">
-          <div className="h-1.5 w-1.5 rounded-full bg-mint-glow" />
-          <span className="text-xs font-semibold text-mint-glow">
-            Earning {user.yieldRate}% p.a.
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-75" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-mint" />
           </span>
-        </div>
-      </motion.div>
-
-      {/* Action row */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-8 grid grid-cols-4 gap-2 px-6"
-      >
-        <ActionButton icon={Send} label="Send" onClick={() => router.push("/send")} />
-        <ActionButton icon={ArrowDownLeft} label="Request" onClick={() => router.push("/request")} />
-        <ActionButton icon={QrCode} label="Scan" onClick={() => router.push("/scan")} />
-        <ActionButton icon={Plus} label="Top up" onClick={() => router.push("/topup")} />
-      </motion.div>
-
-      {/* AUDD card — tap to navigate to card detail */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-8 px-6"
-      >
-        <Link href="/card" aria-label="Card details">
-          <AUDDCard
-            holder={user.name}
-            cardNumber="•••• 4173"
-            variant={cardFrozen ? "frozen" : "default"}
-          />
+          <span className="t-sm font-semibold text-mint-glow">
+            Earning {user.yieldRate.toFixed(2)}% p.a.
+          </span>
         </Link>
-      </motion.div>
+      </motion.section>
 
-      {/* Recent activity */}
-      <motion.div
+      {/* Three actions — calm, generous, never four */}
+      <motion.section
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-8 flex-1 px-6 pb-8"
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className="px-5 mt-10 grid grid-cols-3 gap-3"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[22px] font-bold tracking-head text-white">Recent</h2>
+        <ActionTile
+          icon={<Send size="md" />}
+          label="Send"
+          onClick={() => router.push("/send")}
+        />
+        <ActionTile
+          icon={<ArrowDownLeft size="md" />}
+          label="Receive"
+          onClick={() => router.push("/request")}
+        />
+        <ActionTile
+          icon={<Plus size="md" />}
+          label="Top up"
+          onClick={() => router.push("/topup")}
+        />
+      </motion.section>
+
+      {/* Recent */}
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="px-5 mt-10 pb-6 flex-1"
+      >
+        <div className="flex items-center justify-between mb-1">
+          <h2 className="t-h3 text-white">Recent</h2>
           <Link
             href="/activity"
-            className="text-sm font-semibold text-white/55 hover:text-white"
+            className="t-sm font-semibold text-mint-glow active:opacity-70"
           >
             See all
           </Link>
         </div>
-        <ul className="flex flex-col gap-1">
-          {recentTxs.map((tx) => (
-            <li key={tx.id}>
-              <Link
-                href={`/tx/${tx.id}`}
-                className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-white/[0.03]"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.05] text-sm font-bold text-white/70">
-                  {getInitials(tx.counterparty.name)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold text-white/90">
-                    {tx.counterparty.name}
-                  </div>
-                  <div className="truncate text-xs text-white/55">
-                    {tx.note || (tx.type === "topup" ? "Top up" : tx.type === "earn" ? "Interest" : "Payment")}
-                    {" · "}
-                    {formatRelativeTime(tx.timestamp)}
-                  </div>
-                </div>
-                <div
-                  className={
-                    tx.type === "send"
-                      ? "text-sm font-bold tabular -tracking-[0.02em] text-white"
-                      : "text-sm font-bold tabular -tracking-[0.02em] text-mint-glow"
-                  }
+
+        {recent.length === 0 ? (
+          <div className="mt-7 text-center">
+            <p className="t-sm text-white/55 max-w-[260px] mx-auto">
+              Send your first payment, top up, or share your @handle to get
+              going.
+            </p>
+          </div>
+        ) : (
+          <ul className="-mx-2">
+            {recent.map((tx) => (
+              <li key={tx.id}>
+                <Link
+                  href={`/tx/${tx.id}`}
+                  className="flex items-center gap-3 rounded-md px-2 py-3.5 row-tap"
                 >
-                  {tx.type === "send" ? "−" : "+"}
-                  {formatAUD(tx.amount)}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </motion.div>
-    </main>
+                  <Avatar name={tx.counterparty.name} size="md" />
+                  <div className="min-w-0 flex-1">
+                    <div className="t-base text-white truncate">
+                      {tx.counterparty.name}
+                    </div>
+                    <div className="t-sm text-white/45 truncate">
+                      {tx.note ||
+                        (tx.type === "topup"
+                          ? "Top up"
+                          : tx.type === "earn"
+                          ? "Interest"
+                          : "Payment")}
+                      {" · "}
+                      {formatRelativeTime(tx.timestamp)}
+                    </div>
+                  </div>
+                  <span
+                    className={
+                      tx.type === "send"
+                        ? "t-base font-semibold tabular text-white"
+                        : "t-base font-semibold tabular text-mint-glow"
+                    }
+                  >
+                    {tx.type === "send" ? "−" : "+"}
+                    {formatAUD(tx.amount)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </motion.section>
+    </Screen>
   );
 }

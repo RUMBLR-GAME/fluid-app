@@ -1,134 +1,152 @@
 "use client";
 
-import { use } from "react";
-import { useRouter } from "next/navigation";
-import { ExternalLink } from "lucide-react";
-import { ScreenHeader, Counter, ActionButton } from "@/components/ui/atoms";
-import { SolanaMark } from "@/components/brand/Logos";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { Screen, Header } from "@/components/layout/Screen";
 import { useApp } from "@/lib/store";
-import { getInitials } from "@/lib/mock/data";
-import { formatAUD, shortenSig } from "@/lib/utils";
-import { Repeat, Receipt, Share2 } from "lucide-react";
+import { Avatar, AmountDisplay, Eyebrow } from "@/components/display";
+import { Card, Divider, Button } from "@/components/actions";
+import { ArrowUpRight, Copy, Check } from "@/components/icons";
+import { SolanaMark } from "@/components/brand/marks";
+import { shortenSig } from "@/lib/utils";
+import { useState } from "react";
 
-export default function TxDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function TxDetailPage() {
+  const params = useParams();
   const router = useRouter();
-  const tx = useApp((s) => s.transactions.find((t) => t.id === id));
+  const txId = params?.id as string;
+  const tx = useApp((s) => s.transactions.find((t) => t.id === txId));
+  const [copied, setCopied] = useState(false);
 
   if (!tx) {
     return (
-      <main className="flex min-h-[100dvh] flex-col bg-black">
-        <div className="h-[54px]" />
-        <ScreenHeader title="Transaction" />
-        <p className="mt-12 px-6 text-center text-white/55">
-          Transaction not found.
-        </p>
-      </main>
+      <Screen>
+        <Header title="Receipt" />
+        <div className="px-5 mt-12 flex flex-col items-center text-center">
+          <p className="t-base text-white/55">Transaction not found.</p>
+          <Button className="mt-7" onClick={() => router.push("/activity")}>
+            Back to Activity
+          </Button>
+        </div>
+      </Screen>
     );
   }
 
-  const isReceive = tx.type === "receive" || tx.type === "topup" || tx.type === "earn";
-  const sign = isReceive ? "+" : "−";
-  const amountColor = isReceive ? "text-mint-glow" : "text-white";
+  const isOutbound = tx.type === "send";
+  const sign = isOutbound ? "−" : "+";
+  const tone = isOutbound ? "white" : "mint";
+
+  function copySig() {
+    if (!tx?.signature || typeof navigator === "undefined") return;
+    navigator.clipboard?.writeText(tx.signature);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      <div className="h-[54px]" />
-      <ScreenHeader title="Transaction" />
+    <Screen>
+      <Header title="Receipt" />
 
-      {/* Recipient header */}
-      <div className="flex flex-col items-center px-6 pt-2">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/[0.05] text-base font-bold text-white/80">
-          {getInitials(tx.counterparty.name)}
-        </div>
-        <h1 className="mt-3 text-[22px] font-bold tracking-head text-white">
-          {tx.counterparty.name}
-        </h1>
-        <p className="text-sm text-white/55">@{tx.counterparty.handle}</p>
-      </div>
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="px-5 mt-2 flex flex-col items-center text-center"
+      >
+        <Avatar name={tx.counterparty.name} size="lg" />
+        <Eyebrow className="mt-4">{isOutbound ? "SENT TO" : "RECEIVED FROM"}</Eyebrow>
+        <h2 className="t-h3 text-white mt-1">{tx.counterparty.name}</h2>
+        <p className="t-sm text-white/45 mt-0.5">@{tx.counterparty.handle}</p>
 
-      {/* Amount */}
-      <div className="flex flex-col items-center px-6 pt-6">
-        <div className="flex items-baseline">
-          <Counter className={`text-[36px] ${amountColor}`}>{sign} $</Counter>
-          <Counter className={`text-[48px] leading-none ${amountColor}`}>
-            {Math.floor(tx.amount)}
-          </Counter>
-          <Counter className={`text-[36px] ${amountColor}/60`}>
-            .{(tx.amount % 1).toFixed(2).slice(2)}
-          </Counter>
+        <div className="mt-7">
+          <AmountDisplay amount={tx.amount} size="lg" tone={tone} sign={sign} />
         </div>
+
         {tx.note && (
-          <p className="mt-3 text-base font-normal text-white/70">{tx.note}</p>
+          <p className="t-base text-white/65 mt-3 max-w-[280px]">{tx.note}</p>
         )}
-      </div>
+      </motion.section>
 
-      {/* Action row */}
-      <div className="mt-8 grid grid-cols-3 gap-2 px-6">
-        <ActionButton
-          icon={Repeat}
-          label="Repeat"
-          onClick={() => router.push("/send")}
-        />
-        <ActionButton icon={Receipt} label="Receipt" />
-        <ActionButton icon={Share2} label="Share" />
-      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+        className="px-5 mt-9"
+      >
+        <Card>
+          <div className="flex items-center justify-between px-4 py-3.5">
+            <span className="t-sm text-white/55">Date</span>
+            <span className="t-sm font-semibold text-white">
+              {tx.timestamp.toLocaleDateString("en-AU", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+              {" · "}
+              {tx.timestamp.toLocaleTimeString("en-AU", {
+                hour: "numeric",
+                minute: "2-digit",
+              })}
+            </span>
+          </div>
+          <Divider />
+          <div className="flex items-center justify-between px-4 py-3.5">
+            <span className="t-sm text-white/55">Network fee</span>
+            <span className="flex items-center gap-1.5">
+              <span className="t-sm font-semibold text-mint-glow">Free</span>
+              <span className="t-sm text-white/35">·</span>
+              <SolanaMark className="h-3 w-3.5" />
+              <span className="t-sm font-semibold text-white/85">Solana</span>
+            </span>
+          </div>
+          <Divider />
+          <div className="flex items-center justify-between px-4 py-3.5">
+            <span className="t-sm text-white/55">Settled in</span>
+            <span className="t-sm font-semibold text-mint-glow">0.4 seconds</span>
+          </div>
+          {tx.signature && (
+            <>
+              <Divider />
+              <button
+                onClick={copySig}
+                className="w-full flex items-center justify-between px-4 py-3.5 row-tap"
+              >
+                <span className="t-sm text-white/55">Tx signature</span>
+                <span className="flex items-center gap-1.5 t-sm font-semibold tabular text-white">
+                  {shortenSig(tx.signature, 4)}
+                  {copied ? (
+                    <Check size="sm" className="text-mint-glow" />
+                  ) : (
+                    <Copy size="sm" className="text-white/45" />
+                  )}
+                </span>
+              </button>
+            </>
+          )}
+        </Card>
+      </motion.div>
 
-      {/* Receipt rows */}
-      <div className="mx-6 mt-8 overflow-hidden rounded-2xl bg-white/[0.03]">
-        <div className="flex items-center justify-between px-4 py-4">
-          <span className="text-sm font-semibold text-white/55">Date</span>
-          <span className="text-sm font-semibold text-white">
-            {tx.timestamp.toLocaleDateString("en-AU", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}{" "}
-            ·{" "}
-            {tx.timestamp.toLocaleTimeString("en-AU", {
-              hour: "numeric",
-              minute: "2-digit",
-            })}
-          </span>
+      {tx.signature && (
+        <div className="px-5 mt-3.5">
+          <a
+            href={`https://solscan.io/tx/${tx.signature}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-1.5 t-sm font-semibold text-mint-glow active:opacity-70"
+          >
+            View on Solscan
+            <ArrowUpRight size="sm" />
+          </a>
         </div>
-        <div className="border-t border-white/[0.05]" />
-        <div className="flex items-center justify-between px-4 py-4">
-          <span className="text-sm font-semibold text-white/55">Status</span>
-          <span className="text-sm font-semibold text-mint-glow">Confirmed</span>
-        </div>
-        <div className="border-t border-white/[0.05]" />
-        <div className="flex items-center justify-between px-4 py-4">
-          <span className="text-sm font-semibold text-white/55">Network fee</span>
-          <span className="text-sm font-semibold text-mint-glow">Free</span>
-        </div>
-        {tx.signature && (
-          <>
-            <div className="border-t border-white/[0.05]" />
-            <a
-              href={`https://solscan.io/tx/${tx.signature}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between px-4 py-4 hover:bg-white/[0.02]"
-            >
-              <span className="flex items-center gap-2 text-sm font-semibold text-white/85">
-                <SolanaMark className="h-3.5 w-4" />
-                View on Solscan
-              </span>
-              <ExternalLink size={14} className="text-white/55" />
-            </a>
-          </>
-        )}
-      </div>
+      )}
 
-      {/* Help footer */}
-      <div className="mt-auto px-6 pb-8 pt-12 text-center">
-        <p className="text-sm text-white/55">
-          Something wrong?{" "}
-          <button className="font-semibold text-mint-glow hover:text-mint">
-            Get help
-          </button>
-        </p>
+      <div className="mt-auto px-5 pb-7 pt-7 space-y-2">
+        <Button onClick={() => router.push(`/share?id=${tx.id}`)}>Share receipt</Button>
+        <Link href="/activity" className="block">
+          <Button variant="ghost">Back to Activity</Button>
+        </Link>
       </div>
-    </main>
+    </Screen>
   );
 }

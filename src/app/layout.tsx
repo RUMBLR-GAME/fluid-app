@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { StatusBar } from "@/components/layout/StatusBar";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
   title: "Fluid · Send AUD. Anywhere.",
@@ -39,22 +42,20 @@ export default function RootLayout({
   return (
     <html lang="en-AU">
       <head>
-        <link
-          rel="preconnect"
-          href="https://fonts.googleapis.com"
-        />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="bg-black text-white">
-        <div className="phone-frame bg-black">{children}</div>
+      <body className="bg-ink text-white">
+        <div className="phone-frame">
+          <StatusBar />
+          {children}
+        </div>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

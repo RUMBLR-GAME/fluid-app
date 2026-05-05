@@ -2,82 +2,79 @@
 
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowDownLeft } from "lucide-react";
-import { ParticleField } from "@/components/brand/Particle";
-import { Counter, Eyebrow, PrimaryCTA, SecondaryCTA } from "@/components/ui/atoms";
-import { getInitials } from "@/lib/mock/data";
+import { Screen } from "@/components/layout/Screen";
+import { Avatar, AmountDisplay, Eyebrow } from "@/components/display";
+import { Button } from "@/components/actions";
+import { ArrowDownLeft } from "@/components/icons";
+
+const SAMPLE = {
+  sender: { name: "Marcus Tan", handle: "marcust" },
+  amount: 47.5,
+  note: "Thai dinner Tuesday",
+  signature: "5kZx2vRtjVx9PqA3mYxNcFGw4HsLvKrU8jnBwKqZxYbT",
+};
 
 export default function MoneyReceivedPage() {
   const router = useRouter();
-
-  // Mock incoming — in production, this is a route triggered by a push notification
-  const sender = { name: "Jess Kim", handle: "jess" };
-  const amount = 18.5;
-  const note = "Brunch ☕ split with 3";
-
   return (
-    <main className="relative flex min-h-[100dvh] flex-col bg-black">
-      <ParticleField />
-
-      <div className="relative flex flex-1 flex-col items-center justify-center px-6">
+    <Screen>
+      <div className="flex flex-1 flex-col items-center justify-center px-5 text-center">
+        {/* Circular ring with arrow */}
         <motion.div
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex h-[140px] w-[140px] items-center justify-center"
+          className="relative flex h-32 w-32 items-center justify-center"
         >
           <div className="absolute inset-0 rounded-full bg-mint/15" />
           <div className="absolute inset-2 rounded-full bg-mint/25" />
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-mint">
-            <ArrowDownLeft size={36} strokeWidth={3} className="text-mint-ink" />
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-mint">
+            <ArrowDownLeft size={28} className="text-mint-ink" />
           </div>
         </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="mt-8 text-center"
+          transition={{ delay: 0.2, duration: 0.5 }}
+          className="mt-7"
         >
-          <Eyebrow>YOU JUST GOT PAID</Eyebrow>
-          <div className="mt-3 flex items-baseline justify-center">
-            <Counter className="text-[40px] text-mint" glow>+</Counter>
-            <Counter className="text-[40px] text-mint" glow>$</Counter>
-            <Counter className="text-[80px] leading-none text-mint" glow>
-              {Math.floor(amount)}
-            </Counter>
-            <Counter className="text-[40px] text-mint/60" glow>
-              .{(amount % 1).toFixed(2).slice(2)}
-            </Counter>
+          <Eyebrow>MONEY IN</Eyebrow>
+          <h1 className="t-hero text-white mt-2">
+            <span className="text-mint">+</span>
+          </h1>
+          <div className="mt-1">
+            <AmountDisplay amount={SAMPLE.amount} size="lg" tone="mint" glow />
           </div>
         </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.6 }}
-          className="mt-8 flex items-center gap-3"
+          transition={{ delay: 0.3, duration: 0.5 }}
+          className="mt-7 flex flex-col items-center"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.05] text-sm font-bold text-white/80">
-            {getInitials(sender.name)}
-          </div>
-          <div className="text-left">
-            <div className="text-sm font-semibold text-white/90">
-              from {sender.name}
-            </div>
-            <div className="text-xs text-white/55">{note}</div>
-          </div>
+          <Avatar name={SAMPLE.sender.name} size="md" />
+          <p className="t-base text-white mt-2">from {SAMPLE.sender.name}</p>
+          <p className="t-sm text-white/55 mt-0.5">{SAMPLE.note}</p>
         </motion.div>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5, duration: 0.5 }}
+          className="t-sm font-semibold text-mint-glow mt-7"
+        >
+          Settled in 0.4 seconds
+        </motion.p>
       </div>
 
-      <div className="relative z-10 px-6 pb-8">
-        <div className="mb-2">
-          <SecondaryCTA onClick={() => router.push("/send")}>
-            Send back
-          </SecondaryCTA>
-        </div>
-        <PrimaryCTA onClick={() => router.push("/home")}>Got it</PrimaryCTA>
+      <div className="px-5 pb-7 pt-4 space-y-2">
+        <Button onClick={() => router.push("/home")}>View balance</Button>
+        <Button variant="ghost" onClick={() => router.push("/home")}>
+          Done
+        </Button>
       </div>
-    </main>
+    </Screen>
   );
 }

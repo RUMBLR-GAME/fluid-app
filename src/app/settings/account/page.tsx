@@ -1,55 +1,57 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { ScreenHeader, Eyebrow } from "@/components/ui/atoms";
+import { Screen, Header } from "@/components/layout/Screen";
+import { Avatar, Eyebrow } from "@/components/display";
+import { Card, Divider, ListRow } from "@/components/actions";
 import { useApp } from "@/lib/store";
 
 export default function AccountPage() {
-  const router = useRouter();
   const { user } = useApp();
 
-  const ROWS = [
-    { label: "Full name", value: user.name },
-    { label: "Handle", value: `@${user.handle}` },
-    { label: "Email", value: "hannah@example.com" },
-    { label: "Phone", value: "+61 412 345 678" },
-    { label: "Address", value: "Brisbane, QLD" },
-    { label: "ID verified", value: "✓ Confirmed" },
-  ];
-
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      <div className="h-[54px]" />
-      <ScreenHeader title="Personal details" onBack={() => router.push("/profile")} />
+    <Screen>
+      <Header title="Personal details" />
 
-      <div className="px-6 pt-2">
-        <h1 className="text-[28px] font-bold tracking-hero text-white">
-          Your account
-        </h1>
+      <div className="px-5 mt-2 flex flex-col items-center">
+        <Avatar name={user.name} size="xl" tone="mint" />
+        <p className="t-sm text-mint-glow mt-3 active:opacity-70 cursor-pointer">
+          Change photo
+        </p>
       </div>
 
-      <div className="mt-8 px-6">
-        <Eyebrow className="mb-3 block">DETAILS</Eyebrow>
-        <ul className="overflow-hidden rounded-2xl bg-white/[0.03]">
-          {ROWS.map((row, i) => (
-            <li
-              key={row.label}
-              className={
-                i > 0
-                  ? "flex items-center justify-between border-t border-white/[0.05] px-4 py-4"
-                  : "flex items-center justify-between px-4 py-4"
-              }
-            >
-              <span className="text-sm font-semibold text-white/55">
-                {row.label}
-              </span>
-              <span className="text-sm font-semibold text-white">
-                {row.value}
-              </span>
-            </li>
-          ))}
-        </ul>
+      <div className="px-5 mt-7">
+        <Eyebrow className="block mb-2.5 px-1">DETAILS</Eyebrow>
+        <Card>
+          <ListRow label="Name" value={user.name} showChevron onClick={() => {}} />
+          <Divider />
+          <ListRow label="Handle" value={`@${user.handle}`} showChevron onClick={() => {}} />
+          <Divider />
+          <ListRow label="Email" value="hannah@example.com" showChevron onClick={() => {}} />
+          <Divider />
+          <ListRow label="Phone" value="+61 4·· ··· 482" showChevron onClick={() => {}} />
+          <Divider />
+          <ListRow label="Date of birth" value="08 Mar 1995" showChevron onClick={() => {}} />
+        </Card>
       </div>
-    </main>
+
+      <div className="px-5 mt-7">
+        <Eyebrow className="block mb-2.5 px-1">ADDRESS</Eyebrow>
+        <Card>
+          <ListRow label="Home" value="Brisbane, QLD" showChevron onClick={() => {}} />
+        </Card>
+      </div>
+
+      <div className="px-5 mt-7">
+        <Eyebrow className="block mb-2.5 px-1">VERIFICATION</Eyebrow>
+        <Card>
+          <ListRow
+            label="Identity"
+            value="Verified"
+            description="Driver licence · 14 Mar 2025"
+            onClick={() => {}}
+          />
+        </Card>
+      </div>
+    </Screen>
   );
 }

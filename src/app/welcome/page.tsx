@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ParticleField } from "@/components/brand/Particle";
-import { SolanaMark } from "@/components/brand/Logos";
-import { Eyebrow, PrimaryCTA, SecondaryCTA } from "@/components/ui/atoms";
+import { Button } from "@/components/actions";
+import { Eyebrow } from "@/components/display";
+import { SolanaMark, FluidWordmark } from "@/components/brand/marks";
 import { useApp } from "@/lib/store";
 
 export default function WelcomePage() {
@@ -12,66 +12,86 @@ export default function WelcomePage() {
   const setOnboarded = useApp((s) => s.setOnboarded);
 
   return (
-    <main className="relative flex min-h-[100dvh] flex-col bg-black">
-      <ParticleField />
+    <main className="flex min-h-[100dvh] flex-col bg-ink overflow-hidden">
+      {/* Ambient mint glow upper-right */}
+      <div
+        className="pointer-events-none absolute -right-1/4 -top-1/4 w-[80vw] h-[80vw] max-w-[700px] max-h-[700px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(102,205,131,0.10) 0%, rgba(102,205,131,0) 60%)",
+          filter: "blur(20px)",
+        }}
+      />
 
-      <div className="relative flex flex-1 flex-col px-8 pt-24">
-        {/* Hero — matches landing typography */}
+      {/* Top — logo */}
+      <motion.div
+        className="relative z-10 flex h-[44px] items-center px-5 mt-[44px]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4 }}
+      >
+        <FluidWordmark className="h-6 w-auto text-white" />
+      </motion.div>
+
+      {/* Hero block */}
+      <div className="relative z-10 flex flex-1 flex-col px-5 pt-12">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h1 className="text-[64px] leading-[0.95] tracking-hero text-white" style={{ fontWeight: 500 }}>
-            Send AUD.
-          </h1>
-          <h1 className="text-[64px] leading-[0.95] tracking-hero text-mint" style={{ fontWeight: 500 }}>
-            Anywhere.
+          <h1 className="t-hero text-white">
+            Send AUD.<br />
+            <span className="text-mint">Anywhere.</span>
           </h1>
         </motion.div>
 
-        {/* Supporting copy */}
         <motion.p
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 text-[16px] leading-[1.5] -tracking-[0.01em] text-white/65"
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="t-base mt-5 max-w-[300px] text-white/60"
         >
-          Free, instant payments built on Solana, settled in Australian dollars.
-          Built in Queensland. Made for Australia.
+          Free, instant Australian dollars. Settled in seconds on Solana. Built in Queensland.
         </motion.p>
 
-        {/* Eyebrow with Solana mark */}
+        {/* Solana attribution pill */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-12 flex items-center gap-2"
+          transition={{ duration: 0.6, delay: 0.35 }}
+          className="mt-10 inline-flex items-center gap-2 self-start rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1.5"
         >
-          <SolanaMark className="h-3 w-3.5" />
-          <Eyebrow>AUSTRALIAN-REGULATED · AFSL-ISSUED AUDD</Eyebrow>
+          <SolanaMark className="h-2.5 w-3" />
+          <Eyebrow tone="muted" className="text-white/55">AFSL-issued AUDD · Australian-regulated</Eyebrow>
         </motion.div>
       </div>
 
-      {/* CTAs — pinned to bottom with safe area */}
-      <div className="relative z-10 flex flex-col gap-2 px-8 pb-8 pt-6">
-        <PrimaryCTA
+      {/* Bottom CTAs */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.5 }}
+        className="relative z-10 px-5 pb-10 space-y-2"
+      >
+        <Button
           onClick={() => {
             setOnboarded(true);
             router.push("/onboarding/phone");
           }}
         >
           Get started
-        </PrimaryCTA>
-        <SecondaryCTA
+        </Button>
+        <Button
+          variant="ghost"
           onClick={() => {
             setOnboarded(true);
             router.push("/home");
           }}
         >
           I already have an account
-        </SecondaryCTA>
-      </div>
+        </Button>
+      </motion.div>
     </main>
   );
 }

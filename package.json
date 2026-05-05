@@ -9,15 +9,16 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@solana/web3.js": "1.95.4",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.0.0",
+    "clsx": "2.1.1",
+    "framer-motion": "11.11.17",
     "next": "14.2.18",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "framer-motion": "11.11.17",
-    "zustand": "5.0.1",
-    "lucide-react": "0.460.0",
-    "@solana/web3.js": "1.95.4",
-    "clsx": "2.1.1",
-    "tailwind-merge": "2.5.4"
+    "tailwind-merge": "2.5.4",
+    "zustand": "5.0.1"
   },
   "devDependencies": {
     "@types/node": "22.9.0",

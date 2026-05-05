@@ -1,33 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { PrimaryCTA } from "@/components/ui/atoms";
+import { Screen } from "@/components/layout/Screen";
+import { Eyebrow } from "@/components/display";
+import { Button } from "@/components/actions";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-black px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="text-center"
-      >
-        <h1 className="text-[72px] font-bold tracking-hero leading-[0.95] text-white">
-          404
-        </h1>
-        <p className="mt-3 text-base text-white/65">
-          That page hasn&apos;t been built yet.
-          <br />
-          Or it never existed. Hard to say.
+    <Screen>
+      <div className="flex flex-1 flex-col items-center justify-center px-5 text-center">
+        <Eyebrow tone="muted">404</Eyebrow>
+        <h1 className="t-h1 text-white mt-3">Nothing here.</h1>
+        <p className="t-base text-white/65 mt-3 max-w-[280px]">
+          That page doesn&apos;t exist or the link expired.
         </p>
-      </motion.div>
-
-      <div className="mt-12 w-full max-w-xs">
+      </div>
+      <div className="px-5 pb-7">
         <Link href="/home">
-          <PrimaryCTA>Back to Fluid</PrimaryCTA>
+          <Button>Back to home</Button>
         </Link>
       </div>
-    </main>
+    </Screen>
   );
 }

@@ -1,44 +1,104 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { FluidWordmark } from "@/components/brand/Logos";
-import { ParticleField } from "@/components/brand/Particle";
 import { useApp } from "@/lib/store";
 
 export default function SplashPage() {
   const router = useRouter();
   const isOnboarded = useApp((s) => s.isOnboarded);
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      router.push(isOnboarded ? "/home" : "/welcome");
-    }, 1400);
-    return () => clearTimeout(t);
+    // Start exit fade at 1500ms, navigate at 1700ms after exit completes
+    const fadeT = setTimeout(() => setExiting(true), 1500);
+    const navT = setTimeout(() => {
+      router.replace(isOnboarded ? "/home" : "/welcome");
+    }, 1700);
+    return () => {
+      clearTimeout(fadeT);
+      clearTimeout(navT);
+    };
   }, [isOnboarded, router]);
 
   return (
-    <main className="relative flex min-h-[100dvh] flex-col items-center justify-center bg-black">
-      <ParticleField />
-
-      {/* Ambient mint glow behind logo */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 blur-3xl"
+    <motion.main
+      className="relative flex min-h-[100dvh] items-center justify-center bg-ink overflow-hidden"
+      animate={{ opacity: exiting ? 0 : 1 }}
+      transition={{ duration: 0.2 }}
+    >
+      {/* Ambient mint glow — pulses in */}
+      <motion.div
+        className="absolute pointer-events-none"
+        initial={{ opacity: 0, scale: 0.7 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
         style={{
+          width: 500,
+          height: 500,
           background:
-            "radial-gradient(circle, rgba(102,205,131,0.18) 0%, rgba(102,205,131,0) 70%)",
+            "radial-gradient(circle, rgba(102,205,131,0.18) 0%, rgba(102,205,131,0) 60%)",
+          filter: "blur(20px)",
         }}
       />
 
+      {/* Subtle purple secondary glow, lower-right */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10"
+        className="absolute pointer-events-none"
+        style={{
+          width: 320,
+          height: 320,
+          right: "20%",
+          bottom: "25%",
+          background:
+            "radial-gradient(circle, rgba(153,69,255,0.10) 0%, rgba(153,69,255,0) 60%)",
+          filter: "blur(20px)",
+        }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.4, delay: 0.3 }}
+      />
+
+      {/* Wordmark — scales in with a slight overshoot */}
+      <motion.svg
+        viewBox="0 0 197.65 117.46"
+        className="relative z-10 h-16 w-auto"
+        fill="none"
+        initial={{ opacity: 0, scale: 0.9, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
       >
-        <FluidWordmark className="h-16 w-auto text-white" />
+        <motion.path
+          fill="white"
+          d="M131.72,50.07c4.75-4.63,10.74-5.41,16.77-2.72l2.7-11.58c.24-1.04,2.27-2.63,3.32-2.66,1.23-.04,3.51,2.37,3.22,3.63l-6.53,28.33c-.84,3.66,3.12,2.47,5.55,5.55.68.86-.83,3.78-1.94,4.09-2.79.77-6.34-.87-8.64-2.98-5.4,4.66-12.62,5.1-17.75-.06-4.3,3.94-9.91,4.54-14.44,1.01-4.78,3.22-10.47,3.24-14.55-.97-5.26,4.54-12.11,4.18-16.9.26-2.7,1.77-6.02,3.12-8.79,3.11-2.2-.01-6.12-2.2-6.96-4.83-1.15-3.62-.22-7.55.51-11.96l-13.1,7.79c.51,8.2.94,16.63-1.31,24.27-1.71,5.81-6.87,8.54-12.14,7.51s-8.06-6.13-7.31-12c1.06-8.3,5.43-15.36,11.98-20.87,1.37-1.15,2-3.24,1.59-5.46l-10.23,4.86c-1.17.56-4.06-1.3-4.25-2.51s1.21-3.21,2.5-3.9l11.44-6.11c-.4-11.81-1.81-26.73,6.19-32.47,2.58-1.86,7.91-2.33,10.59-.77,10.11,5.91,3.94,23.79-8.62,34.89-.99.88-1.35,3.53-.67,4.74,23.49-9.55,17.91-34.77,24.7-34.81,1.2,0,2.95,1.93,3.38,3.4l-9.86,41.05c3.91,1.19,6.66-.74,7.47-3.76l5.45-20.18c.32-1.2,2.64-2.37,3.66-2.32,1.22.07,3.01,2.75,2.68,4.01l-4.51,17.23c-.31,1.18.57,4.32,1.52,5,3.11,2.22,9.2-1.48,10.79-7.95l2.93-11.92c.31-1.24,3.19-2.51,4.23-2.13,1.22.44,2.43,2.75,2.03,4.42l-3.89,16.3c-.21.87,3.22,2.27,3.93,1.75.89-.65,2.69-2.15,2.98-3.35l3.13-12.87c.44-1.81,2.38-3.45,3.93-3.14,1.87.36,2.9,2.73,2.5,4.57l-3.04,14.13c9.91,3.21,5.55-9.61,13.76-17.61ZM53.09,45.31c9.02-8.03,10.63-21.55,5.84-21.25-5.94.36-7.05,11.61-5.84,21.25ZM139.7,68.06c4.72-1.71,9.1-11.84,4.26-14.78-5.72-3.48-11.93,5.03-11.26,10.42.24,1.92,1.23,4.24,2.35,4.76.94.43,3.09.16,4.66-.41ZM47.85,71.79c-7.59,6.91-10.31,19.17-5.31,19.85s6.18-10.55,5.31-19.85Z"
+        />
+        {/* Mint dot — lands last with a bounce */}
+        <motion.circle
+          cx="120.45"
+          cy="41.01"
+          r="3.99"
+          fill="#66CD83"
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{
+            duration: 0.5,
+            delay: 0.6,
+            ease: [0.34, 1.56, 0.64, 1], // bounce
+          }}
+          style={{ transformOrigin: "120.45px 41.01px" }}
+        />
+      </motion.svg>
+
+      {/* Bottom subtle attribution */}
+      <motion.div
+        className="absolute bottom-12 left-1/2 -translate-x-1/2"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.9 }}
+      >
+        <span className="t-eyebrow text-white/30">SETTLES IN SECONDS · ON SOLANA</span>
       </motion.div>
-    </main>
+    </motion.main>
   );
 }

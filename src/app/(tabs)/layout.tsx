@@ -1,12 +1,8 @@
-import { TabBar } from "@/components/ui/TabBar";
+import { TabBar } from "@/components/layout/TabBar";
 
-export default function TabLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function TabLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative min-h-[100dvh] bg-black pb-[78px]">
+    <div className="flex flex-col min-h-[100dvh] bg-ink">
       {children}
       <TabBar />
     </div>

@@ -1,72 +1,66 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { Download, FileText } from "lucide-react";
-import { ScreenHeader, Eyebrow } from "@/components/ui/atoms";
-import { SolanaMark } from "@/components/brand/Logos";
+import { Screen, Header } from "@/components/layout/Screen";
+import { Eyebrow } from "@/components/display";
+import { Card, Divider, ListRow } from "@/components/actions";
+import { Download, FileText, Scale } from "@/components/icons";
+import { PoweredBySolana } from "@/components/brand/marks";
 
 const STATEMENTS = [
-  { period: "FY 2025-26 (current)", txCount: 47, value: 4280 },
-  { period: "FY 2024-25", txCount: 312, value: 28600 },
-  { period: "FY 2023-24", txCount: 189, value: 19400 },
+  { id: "s1", label: "FY 2025-26", description: "Year-to-date", value: "Download" },
+  { id: "s2", label: "FY 2024-25", description: "Tax year complete", value: "Download" },
 ];
 
 export default function TaxPage() {
-  const router = useRouter();
-
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      <div className="h-[54px]" />
-      <ScreenHeader title="Tax & statements" onBack={() => router.back()} />
+    <Screen>
+      <Header title="Tax & statements" />
 
-      <div className="px-6 pt-2">
-        <h1 className="text-[28px] font-bold tracking-hero text-white">
-          Statements
-        </h1>
-        <p className="mt-1 text-sm text-white/55">
-          Every transaction. Auditable on-chain. Tax-ready.
-        </p>
-      </div>
-
-      <div className="mt-8 flex-1 px-6 pb-4">
-        <Eyebrow className="mb-3 block">FINANCIAL YEARS</Eyebrow>
-        <ul className="flex flex-col gap-2">
-          {STATEMENTS.map((s) => (
-            <li
-              key={s.period}
-              className="flex items-center gap-3 rounded-xl bg-white/[0.03] px-4 py-4"
-            >
-              <div className="affordance-mint flex h-10 w-10 items-center justify-center rounded-full">
-                <FileText size={18} className="text-mint-glow" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-semibold text-white/90">
-                  {s.period}
-                </div>
-                <div className="truncate text-xs text-white/55">
-                  {s.txCount} transactions
-                </div>
-              </div>
-              <button className="flex h-8 w-8 items-center justify-center rounded-full text-white/55 hover:bg-white/[0.05] hover:text-white">
-                <Download size={16} />
-              </button>
-            </li>
+      <div className="px-5 mt-2 flex-1">
+        <Eyebrow className="block mb-2.5 px-1">STATEMENTS</Eyebrow>
+        <Card>
+          {STATEMENTS.map((s, i) => (
+            <div key={s.id}>
+              <ListRow
+                icon={<FileText size="md" />}
+                label={s.label}
+                description={s.description}
+                value={s.value}
+                onClick={() => {}}
+              />
+              {i < STATEMENTS.length - 1 && <Divider />}
+            </div>
           ))}
-        </ul>
-      </div>
+        </Card>
 
-      {/* On-chain proof footer */}
-      <div className="border-t border-white/[0.06] px-6 py-6">
-        <div className="flex items-center justify-center gap-2">
-          <SolanaMark className="h-3 w-3.5" />
-          <Eyebrow>ON-CHAIN PROOF · POWERED BY SOLANA</Eyebrow>
-        </div>
-        <p className="mt-3 text-center text-xs leading-relaxed text-white/50">
-          Every transaction is verifiable on Solana mainnet. Your statements
-          reference the underlying signatures so an accountant can audit them
-          independently.
+        <Eyebrow className="block mt-7 mb-2.5 px-1">ON-CHAIN AUDIT</Eyebrow>
+        <Card>
+          <ListRow
+            icon={<Download size="md" />}
+            label="Export all transactions"
+            description="CSV with TX hashes for ATO"
+            onClick={() => {}}
+            showChevron
+          />
+          <Divider />
+          <ListRow
+            icon={<Scale size="md" />}
+            label="Cost basis report"
+            description="FIFO accounting, capital gains"
+            onClick={() => {}}
+            showChevron
+          />
+        </Card>
+
+        <p className="t-sm text-white/55 mt-4 px-1 leading-relaxed">
+          Every Fluid transaction is verifiable on Solana. Statements include
+          the TX hash so accountants can independently audit.
         </p>
       </div>
-    </main>
+
+      <div className="pt-9 pb-6 flex justify-center">
+        <PoweredBySolana />
+      </div>
+    </Screen>
   );
 }

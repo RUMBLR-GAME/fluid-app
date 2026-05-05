@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Delete } from "lucide-react";
-import { ScreenHeader, Eyebrow, Counter, PrimaryCTA } from "@/components/ui/atoms";
+import { Screen, Header } from "@/components/layout/Screen";
+import { Eyebrow, Avatar } from "@/components/display";
+import { Button } from "@/components/actions";
 import { useApp } from "@/lib/store";
-import { getInitials } from "@/lib/mock/data";
-import { cn, formatAUD } from "@/lib/utils";
+import { formatAUD, cn } from "@/lib/utils";
+import { Backspace } from "@/components/icons";
+import { track, amountBand } from "@/lib/analytics";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "del"];
 
@@ -17,9 +19,7 @@ export default function SendAmountPage() {
   const [note, setNote] = useState(sendFlow.note);
 
   useEffect(() => {
-    if (!sendFlow.recipient) {
-      router.push("/send");
-    }
+    if (!sendFlow.recipient) router.push("/send");
   }, [sendFlow.recipient, router]);
 
   function press(k: string) {
@@ -29,14 +29,11 @@ export default function SendAmountPage() {
         if (prev.includes(".")) return prev;
         return prev + ".";
       }
-      // digit
       const next = prev === "0" ? k : prev + k;
-      // Limit to 2 decimal places
       if (next.includes(".")) {
         const [, dec] = next.split(".");
         if (dec && dec.length > 2) return prev;
       }
-      // Cap at 8 chars total (avoid runaway)
       if (next.length > 8) return prev;
       return next;
     });
@@ -50,84 +47,104 @@ export default function SendAmountPage() {
   if (!recipient) return null;
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      <div className="h-[54px]" />
-      <ScreenHeader title="Send" />
+    <Screen>
+      <Header title="Send" />
 
       {/* Recipient */}
-      <div className="flex flex-col items-center px-6">
-        <Eyebrow>SENDING TO</Eyebrow>
-        <div className="mt-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.05] text-sm font-bold text-white/80">
-            {getInitials(recipient.name)}
-          </div>
-          <div>
-            <div className="text-[22px] font-bold tracking-head text-white">
-              {recipient.name}
-            </div>
-            <div className="text-sm text-white/55">@{recipient.handle}</div>
-          </div>
+      <div className="px-5 mt-1 flex items-center gap-3">
+        <Avatar name={recipient.name} size="md" />
+        <div>
+          <div className="t-eyebrow text-mint-glow/70">SENDING TO</div>
+          <div className="t-lg text-white mt-0.5">{recipient.name}</div>
         </div>
       </div>
 
       {/* Amount display */}
-      <div className="flex flex-col items-center px-6 py-8">
-        <div className="flex items-baseline">
-          <Counter className={cn("text-[48px]", exceedsBalance && "text-red-400")}>$</Counter>
-          <Counter className={cn("text-[64px] leading-none", exceedsBalance && "text-red-400")}>
+      <div className="flex flex-col items-center justify-center flex-1 px-5">
+        <div className="flex items-baseline tabular">
+          <span
+            className={cn(
+              "text-[36px] font-semibold",
+              exceedsBalance ? "text-danger" : "text-white"
+            )}
+          >
+            $
+          </span>
+          <span
+            className={cn(
+              "text-[72px] font-semibold leading-none",
+              exceedsBalance ? "text-danger" : "text-white"
+            )}
+            style={{ letterSpacing: "-0.04em" }}
+          >
             {raw.split(".")[0]}
-          </Counter>
+          </span>
           {raw.includes(".") && (
-            <Counter className={cn("text-[48px] text-white/55", exceedsBalance && "text-red-400/70")}>
+            <span
+              className={cn(
+                "text-[36px] font-semibold",
+                exceedsBalance ? "text-danger/60" : "text-white/60"
+              )}
+            >
               .{raw.split(".")[1] || ""}
-            </Counter>
+            </span>
           )}
         </div>
-        <p className={cn("mt-2 text-sm", exceedsBalance ? "text-red-400" : "text-white/55")}>
+        <p
+          className={cn(
+            "mt-2 t-sm",
+            exceedsBalance ? "text-danger" : "text-white/45"
+          )}
+        >
           {exceedsBalance
-            ? `Exceeds balance of ${formatAUD(balance)}`
-            : `Available ${formatAUD(balance)}`}
+            ? `Exceeds balance ${formatAUD(balance)}`
+            : `${formatAUD(balance)} available`}
         </p>
-      </div>
 
-      {/* Note */}
-      <div className="px-6">
+        {/* Note */}
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Add a note (brunch?)"
-          className="w-full bg-transparent text-center text-sm font-normal text-white placeholder:text-white/55 focus:outline-none"
+          placeholder="What's it for?"
+          className="mt-8 w-full max-w-[260px] bg-transparent text-center t-base text-white placeholder:text-white/35 focus:outline-none"
           maxLength={40}
         />
       </div>
 
       {/* Keypad */}
-      <div className="mt-auto px-6">
-        <div className="grid grid-cols-3 gap-2">
+      <div className="px-3">
+        <div className="grid grid-cols-3">
           {KEYS.map((k) => (
             <button
               key={k}
               onClick={() => press(k)}
-              className="flex h-14 items-center justify-center rounded-xl text-[28px] font-bold tabular tracking-hero text-white transition-colors hover:bg-white/[0.04]"
+              className="h-16 flex items-center justify-center text-[26px] font-semibold tabular text-white active:bg-white/[0.05] rounded-md transition-colors"
+              style={{ letterSpacing: "-0.02em" }}
             >
-              {k === "del" ? <Delete size={22} className="text-white/70" /> : k}
+              {k === "del" ? (
+                <Backspace size="md" className="text-white/85" />
+              ) : (
+                k
+              )}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="px-6 py-4">
-        <PrimaryCTA
+      {/* CTA */}
+      <div className="px-5 pb-6 pt-2">
+        <Button
           disabled={!ready}
           onClick={() => {
+            track("send_amount_entered", { amount_band: amountBand(amount) });
             setSendAmount(amount);
             setSendNote(note);
             router.push("/send/confirm");
           }}
         >
           {ready ? `Send ${formatAUD(amount)}` : "Enter amount"}
-        </PrimaryCTA>
+        </Button>
       </div>
-    </main>
+    </Screen>
   );
 }

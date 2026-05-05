@@ -1,57 +1,72 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ScreenHeader, Eyebrow, PrimaryCTA, SecondaryCTA } from "@/components/ui/atoms";
+import { Screen, Header } from "@/components/layout/Screen";
+import { Eyebrow } from "@/components/display";
+import { Button, Card, Divider, ListRow } from "@/components/actions";
+import { Plus, Shield, Lock } from "@/components/icons";
 
 const BANKS = [
-  { name: "CommBank", short: "CBA" },
-  { name: "ANZ", short: "ANZ" },
-  { name: "NAB", short: "NAB" },
-  { name: "Westpac", short: "WBC" },
-  { name: "ING", short: "ING" },
-  { name: "Macquarie", short: "MQG" },
+  "Commonwealth Bank",
+  "ANZ",
+  "Westpac",
+  "NAB",
+  "ING",
+  "Macquarie",
+  "Bendigo Bank",
 ];
 
 export default function BankPage() {
   const router = useRouter();
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      <div className="h-[54px]" />
-      <ScreenHeader title="Link a bank" />
+    <Screen>
+      <Header title="" />
 
-      <div className="flex-1 px-6 pt-4">
-        <Eyebrow>FUND YOUR FLUID</Eyebrow>
-        <h1 className="mt-2 text-[28px] font-bold tracking-hero text-white">
-          Pick your bank.
-        </h1>
-        <p className="mt-2 text-sm text-white/55">
-          We use Open Banking. Your credentials never touch us.
+      <div className="px-5 mt-1">
+        <Eyebrow>STEP 4 OF 4</Eyebrow>
+        <h1 className="t-h1 text-white mt-2">Link your bank.</h1>
+        <p className="t-base text-white/65 mt-3">
+          Top up instantly. We never see your password — only the bank does.
         </p>
+      </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3">
-          {BANKS.map((b) => (
-            <button
-              key={b.short}
-              onClick={() => router.push("/onboarding/all-set")}
-              className="flex h-[88px] flex-col items-start justify-between rounded-xl bg-white/[0.04] p-4 text-left transition-colors hover:bg-white/[0.06]"
-            >
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-mint/10 text-xs font-bold text-mint-glow">
-                {b.short}
-              </div>
-              <span className="text-sm font-semibold text-white/85">
-                {b.name}
-              </span>
-            </button>
+      {/* Trust card */}
+      <div className="px-5 mt-6">
+        <Card>
+          <div className="flex items-center gap-3 px-4 py-3">
+            <span className="affordance flex h-9 w-9 items-center justify-center rounded-full">
+              <Shield size="sm" className="text-mint-glow" />
+            </span>
+            <span className="t-sm text-white/85 flex-1">
+              Bank-grade encryption · CDR accredited
+            </span>
+          </div>
+        </Card>
+      </div>
+
+      {/* Bank list */}
+      <div className="px-5 mt-7 flex-1 overflow-y-auto no-scrollbar">
+        <Eyebrow className="block mb-2.5 px-1">CHOOSE YOUR BANK</Eyebrow>
+        <Card>
+          {BANKS.map((b, i) => (
+            <div key={b}>
+              <ListRow
+                label={b}
+                showChevron
+                onClick={() => router.push("/onboarding/all-set")}
+              />
+              {i < BANKS.length - 1 && <Divider />}
+            </div>
           ))}
-        </div>
+        </Card>
       </div>
 
-      <div className="px-6 pb-8">
-        <SecondaryCTA onClick={() => router.push("/onboarding/all-set")}>
+      <div className="px-5 pb-7 pt-4">
+        <Button variant="ghost" onClick={() => router.push("/onboarding/all-set")}>
           Skip for now
-        </SecondaryCTA>
+        </Button>
       </div>
-    </main>
+    </Screen>
   );
 }

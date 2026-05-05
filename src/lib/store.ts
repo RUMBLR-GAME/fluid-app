@@ -27,6 +27,10 @@ interface AppState {
   isOnboarded: boolean;
   setOnboarded: (val: boolean) => void;
 
+  // Demo banner (persisted)
+  demoBannerDismissed: boolean;
+  dismissDemoBanner: () => void;
+
   // Transactions
   transactions: Transaction[];
   contacts: Contact[];
@@ -62,6 +66,9 @@ export const useApp = create<AppState>()(
 
       isOnboarded: true, // demo default — user hits /home directly
       setOnboarded: (val) => set({ isOnboarded: val }),
+
+      demoBannerDismissed: false,
+      dismissDemoBanner: () => set({ demoBannerDismissed: true }),
 
       transactions: MOCK_TRANSACTIONS,
       contacts: MOCK_CONTACTS,
@@ -119,6 +126,7 @@ export const useApp = create<AppState>()(
         isOnboarded: state.isOnboarded,
         cardFrozen: state.cardFrozen,
         balance: state.balance,
+        demoBannerDismissed: state.demoBannerDismissed,
         // We persist transactions too so the demo "remembers" sends across refresh
         transactions: state.transactions,
       }),

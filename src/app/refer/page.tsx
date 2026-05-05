@@ -1,82 +1,105 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Copy, MessageCircle, Mail, Share2 } from "lucide-react";
-import { ScreenHeader, Eyebrow, Counter, ActionButton } from "@/components/ui/atoms";
+import { Screen, Header } from "@/components/layout/Screen";
+import { Eyebrow, Counter, Avatar } from "@/components/display";
+import { Button, Card, Divider } from "@/components/actions";
+import { Copy, Check, Gift } from "@/components/icons";
 import { useApp } from "@/lib/store";
+import { track } from "@/lib/analytics";
 
 export default function ReferPage() {
-  const router = useRouter();
   const { user } = useApp();
-  const referralLink = `fluid.au/r/${user.handle}`;
+  const [copied, setCopied] = useState(false);
+  const referralCode = user.handle.toUpperCase();
+  const link = `fluid.au/r/${referralCode}`;
+
+  function copyLink() {
+    if (typeof navigator === "undefined") return;
+    navigator.clipboard?.writeText(link);
+    track("refer_link_copied");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      <div className="h-[54px]" />
-      <ScreenHeader title="Refer & earn" onBack={() => router.push("/profile")} />
+    <Screen>
+      <Header title="Refer" />
 
-      {/* Promo card */}
-      <motion.div
+      {/* Hero */}
+      <motion.section
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="mx-6 mt-2 overflow-hidden rounded-3xl p-8 text-center"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(102,205,131,0.10) 0%, rgba(153,69,255,0.06) 100%)",
-        }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="px-5 mt-2 flex flex-col items-center text-center"
       >
-        <Eyebrow>YOU EARN</Eyebrow>
-        <Counter className="mt-3 block text-[80px] leading-none" glow>
-          $10
-        </Counter>
-        <p className="mt-4 text-base font-normal text-white/70">
-          AUDD when your friend joins
-          <br />
-          and sends their first payment.
-        </p>
-      </motion.div>
-
-      {/* Referral link */}
-      <div className="mx-6 mt-8 rounded-2xl bg-white/[0.03] p-4">
-        <Eyebrow className="block">YOUR LINK</Eyebrow>
-        <div className="mt-3 flex items-center justify-between">
-          <span className="text-sm font-semibold text-white">
-            {referralLink}
-          </span>
-          <button className="flex h-8 w-8 items-center justify-center rounded-full bg-mint/10 text-mint-glow hover:bg-mint/20">
-            <Copy size={14} />
-          </button>
+        <div className="affordance flex h-16 w-16 items-center justify-center rounded-full">
+          <Gift size="lg" className="text-mint-glow" />
         </div>
-      </div>
+        <Eyebrow className="mt-5">FOR EVERY FRIEND</Eyebrow>
+        <div className="flex items-baseline tabular mt-2">
+          <Counter glow className="t-h1 text-mint">$</Counter>
+          <Counter glow className="t-display text-mint">10</Counter>
+        </div>
+        <p className="t-base text-white/65 mt-2 max-w-[280px]">
+          You both get $10 AUDD when they make their first transfer.
+        </p>
+      </motion.section>
 
-      {/* Share methods */}
-      <div className="mt-8 grid grid-cols-3 gap-2 px-6">
-        <ActionButton icon={MessageCircle} label="Message" />
-        <ActionButton icon={Mail} label="Email" />
-        <ActionButton icon={Share2} label="Share" />
-      </div>
+      {/* Share link */}
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className="px-5 mt-9"
+      >
+        <Eyebrow className="block mb-2.5 px-1">YOUR LINK</Eyebrow>
+        <Card>
+          <button
+            onClick={copyLink}
+            className="w-full flex items-center gap-3 px-4 py-3.5 row-tap"
+          >
+            <span className="affordance flex h-10 w-10 items-center justify-center rounded-full">
+              {copied ? (
+                <Check size="md" className="text-mint" />
+              ) : (
+                <Copy size="md" className="text-mint-glow" />
+              )}
+            </span>
+            <span className="flex-1 min-w-0 text-left">
+              <span className="block t-base text-white truncate font-mono">
+                {link}
+              </span>
+              <span className="block t-sm text-white/55 mt-0.5">
+                {copied ? "Copied!" : "Tap to copy"}
+              </span>
+            </span>
+          </button>
+        </Card>
+      </motion.section>
 
       {/* Stats */}
-      <div className="mx-6 mt-8 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-white/[0.03] p-4">
-          <Eyebrow className="block">FRIENDS JOINED</Eyebrow>
-          <Counter className="mt-2 block text-[28px]">3</Counter>
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="px-5 mt-7 grid grid-cols-2 gap-2.5"
+      >
+        <div className="surface-1 rounded-card p-4">
+          <div className="t-sm text-white/55">Friends joined</div>
+          <Counter className="block t-h2 mt-1.5">3</Counter>
         </div>
-        <div className="rounded-2xl bg-white/[0.03] p-4">
-          <Eyebrow className="block">YOU&apos;VE EARNED</Eyebrow>
-          <Counter className="mt-2 block text-[28px]">$30</Counter>
+        <div className="surface-1 rounded-card p-4">
+          <div className="t-sm text-white/55">Earned</div>
+          <Counter className="block t-h2 mt-1.5 text-mint-glow">$30</Counter>
         </div>
-      </div>
+      </motion.section>
 
-      {/* Fine print */}
-      <div className="mt-auto px-6 pb-8 pt-8">
-        <p className="text-center text-xs leading-relaxed text-white/40">
-          Both you and your friend get $10 AUDD after their first send of $20+.
-          Limit 50 referrals per account.
-        </p>
+      {/* CTA */}
+      <div className="mt-auto px-5 pb-7 pt-9">
+        <Button onClick={copyLink}>{copied ? "Link copied" : "Share with a friend"}</Button>
       </div>
-    </main>
+    </Screen>
   );
 }

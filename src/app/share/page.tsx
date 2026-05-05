@@ -3,10 +3,12 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { MessageCircle, Mail, Link as LinkIcon, ImageDown, Check } from "lucide-react";
-import { ScreenHeader, Eyebrow, Counter } from "@/components/ui/atoms";
+import { Screen, Header } from "@/components/layout/Screen";
+import { Avatar, AmountDisplay, Eyebrow } from "@/components/display";
+import { Card, Divider, ListRow } from "@/components/actions";
+import { Message, Mail, Link as LinkIcon, Image, Check, Copy } from "@/components/icons";
 import { useApp } from "@/lib/store";
-import { formatAUD } from "@/lib/utils";
+import { shortenSig } from "@/lib/utils";
 
 function ShareInner() {
   const router = useRouter();
@@ -17,13 +19,12 @@ function ShareInner() {
 
   if (!tx) {
     return (
-      <main className="flex min-h-[100dvh] flex-col bg-black">
-        <div className="h-[54px]" />
-        <ScreenHeader title="Share" />
-        <p className="mt-12 px-6 text-center text-white/55">
-          Transaction not found.
-        </p>
-      </main>
+      <Screen>
+        <Header title="Share" />
+        <div className="flex-1 flex items-center justify-center px-5">
+          <p className="t-sm text-white/55">Transaction not found.</p>
+        </div>
+      </Screen>
     );
   }
 
@@ -37,147 +38,95 @@ function ShareInner() {
   }
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-black">
-      <div className="h-[54px]" />
-      <ScreenHeader title="Share receipt" onBack={() => router.back()} />
+    <Screen>
+      <Header title="Share receipt" />
 
-      {/* Receipt preview card */}
+      {/* Receipt preview */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="mx-6 mt-4 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6"
+        className="px-5 mt-2"
       >
-        <div className="flex items-center justify-between">
-          <Eyebrow>FLUID RECEIPT</Eyebrow>
-          <span className="text-[10px] font-bold uppercase tracking-eyebrow text-mint-glow/70">
-            ON-CHAIN
-          </span>
-        </div>
-
-        <div className="mt-6 flex items-baseline">
-          <Counter className="text-[28px]">$</Counter>
-          <Counter className="text-[48px] leading-none">
-            {Math.floor(tx.amount)}
-          </Counter>
-          <Counter className="text-[28px] text-white/55">
-            .{(tx.amount % 1).toFixed(2).slice(2)}
-          </Counter>
-        </div>
-
-        <p className="mt-3 text-sm text-white/65">
-          {tx.type === "send" ? "to" : "from"}{" "}
-          <span className="font-semibold text-white">
-            {tx.counterparty.name}
-          </span>
-        </p>
-
-        {tx.note && (
-          <p className="mt-1 text-sm text-white/55">{tx.note}</p>
-        )}
-
-        <div className="mt-6 border-t border-white/[0.05] pt-4">
-          <div className="flex justify-between text-xs">
-            <span className="text-white/45">Settled in</span>
-            <span className="font-semibold text-mint-glow">0.4 seconds</span>
+        <div className="rounded-card border border-white/[0.06] bg-white/[0.02] px-5 py-5">
+          <div className="flex items-center justify-between">
+            <Eyebrow>FLUID RECEIPT</Eyebrow>
+            <Eyebrow tone="muted">ON-CHAIN</Eyebrow>
           </div>
-          <div className="mt-2 flex justify-between text-xs">
-            <span className="text-white/45">Network fee</span>
-            <span className="font-semibold text-white/85">Free</span>
+
+          <div className="mt-4 flex items-center gap-3">
+            <Avatar name={tx.counterparty.name} size="sm" />
+            <div className="min-w-0">
+              <div className="t-sm text-white/55">
+                {tx.type === "send" ? "to" : "from"}
+              </div>
+              <div className="t-base text-white truncate">
+                {tx.counterparty.name}
+              </div>
+            </div>
           </div>
+
+          <div className="mt-4">
+            <AmountDisplay amount={tx.amount} size="md" />
+          </div>
+
+          {tx.note && (
+            <p className="t-sm text-white/65 mt-2">{tx.note}</p>
+          )}
+
+          <div className="mt-5 pt-4 border-t border-white/[0.05] flex justify-between">
+            <span className="t-sm text-white/45">Settled in</span>
+            <span className="t-sm font-semibold text-mint-glow">0.4 seconds</span>
+          </div>
+          <div className="mt-2 flex justify-between">
+            <span className="t-sm text-white/45">Network fee</span>
+            <span className="t-sm font-semibold text-white/85">Free</span>
+          </div>
+          {tx.signature && (
+            <div className="mt-2 flex justify-between">
+              <span className="t-sm text-white/45">TX</span>
+              <span className="t-sm font-mono text-white/85">
+                {shortenSig(tx.signature, 4)}
+              </span>
+            </div>
+          )}
         </div>
       </motion.div>
 
-      {/* Share options */}
-      <div className="mt-8 px-6">
-        <Eyebrow className="mb-3 block">SHARE WITH</Eyebrow>
-        <ul className="overflow-hidden rounded-2xl bg-white/[0.03]">
-          <ShareRow
-            icon={MessageCircle}
+      {/* Share methods */}
+      <div className="px-5 mt-7">
+        <Eyebrow className="block mb-2.5 px-1">SHARE WITH</Eyebrow>
+        <Card>
+          <ListRow
+            icon={<Message size="md" />}
             label="Message"
             description="iMessage, WhatsApp, anywhere"
             onClick={() => router.back()}
           />
-          <ShareRow
-            icon={Mail}
+          <Divider />
+          <ListRow
+            icon={<Mail size="md" />}
             label="Email"
             description="Send as receipt"
             onClick={() => router.back()}
           />
-          <ShareRow
-            icon={LinkIcon}
+          <Divider />
+          <ListRow
+            icon={copied ? <Check size="md" /> : <LinkIcon size="md" />}
             label={copied ? "Link copied" : "Copy link"}
             description={copied ? "Paste anywhere" : link}
             onClick={copyLink}
-            mintLabel={copied}
           />
-          <ShareRow
-            icon={ImageDown}
+          <Divider />
+          <ListRow
+            icon={<Image size="md" />}
             label="Save as image"
             description="Receipt PNG to camera roll"
             onClick={() => router.back()}
-            isLast
           />
-        </ul>
+        </Card>
       </div>
-
-      {copied && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          className="fixed bottom-12 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-mint px-4 py-3 text-sm font-semibold text-mint-ink shadow-lg"
-        >
-          <Check size={16} strokeWidth={3} />
-          Copied to clipboard
-        </motion.div>
-      )}
-    </main>
-  );
-}
-
-function ShareRow({
-  icon: Icon,
-  label,
-  description,
-  onClick,
-  mintLabel = false,
-  isLast = false,
-}: {
-  icon: React.ComponentType<{ size?: number | string; className?: string }>;
-  label: string;
-  description: string;
-  onClick: () => void;
-  mintLabel?: boolean;
-  isLast?: boolean;
-}) {
-  return (
-    <li>
-      <button
-        onClick={onClick}
-        className={
-          isLast
-            ? "flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-white/[0.02]"
-            : "flex w-full items-center gap-3 border-b border-white/[0.05] px-4 py-4 text-left transition-colors hover:bg-white/[0.02]"
-        }
-      >
-        <div className="affordance-mint flex h-10 w-10 items-center justify-center rounded-full">
-          <Icon size={18} className="text-mint-glow" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div
-            className={
-              mintLabel
-                ? "text-sm font-semibold text-mint-glow"
-                : "text-sm font-semibold text-white/90"
-            }
-          >
-            {label}
-          </div>
-          <div className="truncate text-xs text-white/55">{description}</div>
-        </div>
-      </button>
-    </li>
+    </Screen>
   );
 }
 
